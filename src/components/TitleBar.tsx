@@ -17,6 +17,8 @@ interface TitleBarProps {
   onToggleMinimizeToTray: (next: boolean) => void;
   startCompact: boolean;
   onToggleStartCompact: (next: boolean) => void;
+  alwaysOnTop: boolean;
+  onToggleAlwaysOnTop: (next: boolean) => void;
   updateStatus: UpdateStatus;
   updateMessage: string | null;
   onCheckUpdate: () => void;
@@ -32,6 +34,8 @@ export function TitleBar({
   onToggleMinimizeToTray,
   startCompact,
   onToggleStartCompact,
+  alwaysOnTop,
+  onToggleAlwaysOnTop,
   updateStatus,
   updateMessage,
   onCheckUpdate,
@@ -93,6 +97,8 @@ export function TitleBar({
             onToggleMinimizeToTray={onToggleMinimizeToTray}
             startCompact={startCompact}
             onToggleStartCompact={onToggleStartCompact}
+            alwaysOnTop={alwaysOnTop}
+            onToggleAlwaysOnTop={onToggleAlwaysOnTop}
             updateStatus={updateStatus}
             updateMessage={updateMessage}
             onCheckUpdate={onCheckUpdate}

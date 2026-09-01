@@ -16,6 +16,8 @@ interface TitleBarMenuProps {
   onToggleMinimizeToTray: (next: boolean) => void;
   startCompact: boolean;
   onToggleStartCompact: (next: boolean) => void;
+  alwaysOnTop: boolean;
+  onToggleAlwaysOnTop: (next: boolean) => void;
   updateStatus: UpdateStatus;
   updateMessage: string | null;
   onCheckUpdate: () => void;
@@ -28,6 +30,8 @@ export function TitleBarMenu({
   onToggleMinimizeToTray,
   startCompact,
   onToggleStartCompact,
+  alwaysOnTop,
+  onToggleAlwaysOnTop,
   updateStatus,
   updateMessage,
   onCheckUpdate,
@@ -148,6 +152,18 @@ export function TitleBarMenu({
               onChange={(e) => onToggleMinimizeToTray(e.target.checked)}
             />
             <span>{t("tray.minimizeToTray")}</span>
+          </label>
+          <label
+            className="tb-menu-check"
+            role="menuitemcheckbox"
+            aria-checked={alwaysOnTop}
+          >
+            <input
+              type="checkbox"
+              checked={alwaysOnTop}
+              onChange={(e) => onToggleAlwaysOnTop(e.target.checked)}
+            />
+            <span>{t("menu.alwaysOnTop")}</span>
           </label>
           <div className="tb-menu-sep" role="separator" />
           <div className="tb-menu-update" role="none">

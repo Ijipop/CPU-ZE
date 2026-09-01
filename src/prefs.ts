@@ -8,6 +8,7 @@ const START_COMPACT_KEY = "cpuze.startCompact";
 const GEOM_NORMAL_KEY = "cpuze.geom.normal";
 const GEOM_COMPACT_KEY = "cpuze.geom.compact";
 const MINIMIZE_TO_TRAY_KEY = "cpuze.minimizeToTray";
+const ALWAYS_ON_TOP_KEY = "cpuze.alwaysOnTop";
 const PROCESS_VIEW_KEY = "cpuze.processView";
 const COLUMN_PREFS_KEY = "cpuze.tableColumns";
 
@@ -68,6 +69,22 @@ export function loadMinimizeToTray(): boolean {
 export function saveMinimizeToTray(value: boolean) {
   try {
     localStorage.setItem(MINIMIZE_TO_TRAY_KEY, value ? "1" : "0");
+  } catch {
+    /* ignore */
+  }
+}
+
+export function loadAlwaysOnTop(): boolean {
+  try {
+    return localStorage.getItem(ALWAYS_ON_TOP_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function saveAlwaysOnTop(value: boolean) {
+  try {
+    localStorage.setItem(ALWAYS_ON_TOP_KEY, value ? "1" : "0");
   } catch {
     /* ignore */
   }

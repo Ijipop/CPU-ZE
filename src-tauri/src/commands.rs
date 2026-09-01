@@ -756,6 +756,7 @@ pub fn set_window_compact_mode(
     app: AppHandle,
     compact: bool,
     restore: Option<RestoreGeom>,
+    always_on_top: bool,
 ) -> Result<OuterGeom, String> {
     let window = app
         .get_webview_window("main")
@@ -786,7 +787,7 @@ pub fn set_window_compact_mode(
             .set_position(PhysicalPosition::new(pos.x, pos.y))
             .map_err(|e| e.to_string())?;
         window
-            .set_always_on_top(true)
+            .set_always_on_top(always_on_top)
             .map_err(|e| e.to_string())?;
     } else {
         let g = restore.unwrap_or(RestoreGeom {
@@ -809,7 +810,7 @@ pub fn set_window_compact_mode(
             .set_min_size(Some(LogicalSize::new(420.0, 320.0)))
             .map_err(|e| e.to_string())?;
         window
-            .set_always_on_top(false)
+            .set_always_on_top(always_on_top)
             .map_err(|e| e.to_string())?;
     }
 

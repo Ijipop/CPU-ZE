@@ -8,7 +8,8 @@ Mini Task Manager Windows — léger, rapide, et soigné.
 - Onglet **Temp** (CPU / GPU) avec **actuelle / min / moyenne / max** + reset + **GPU util %** (NVML)
 - Stats globales (CPU total, RAM utilisée, nombre de processus) — clic sur RAM pour basculer Go ↔ %
 - Clic droit → **Terminer la tâche** (confirm in-app, garde-fous critiques)
-- **Mode micro** (Compact) : HUD always-on-top avec CPU / RAM / temps / GPU % — **Alt+Entrée** pour basculer
+- **Mode micro** (Compact) : HUD compact avec CPU / RAM / temps / GPU % — **Alt+Entrée** pour basculer
+- Option **Toujours au premier plan** (Always on top) — décochée par défaut
 - Option **Démarrer en mode micro** + **position mémorisée** (multi-écrans)
 - **À propos** + **aide raccourcis** (F1 / ?) — version visible dans la titlebar
 - Option **Ouvrir au démarrage (Admin)**

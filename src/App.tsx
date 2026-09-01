@@ -28,10 +28,12 @@ import {
   loadNormalGeom,
   loadStartCompact,
   loadMinimizeToTray,
+  loadAlwaysOnTop,
   saveCompactPos,
   saveNormalGeom,
   saveStartCompact,
   saveMinimizeToTray,
+  saveAlwaysOnTop,
   type PhysicalGeom,
   type PhysicalPos,
 } from "./prefs";
@@ -103,6 +105,9 @@ function AppInner() {
   const [compact, setCompact] = useState(false);
   const [startCompact, setStartCompact] = useState(loadStartCompact);
   const [minimizeToTray, setMinimizeToTray] = useState(loadMinimizeToTray);
+  const [alwaysOnTop, setAlwaysOnTop] = useState(loadAlwaysOnTop);
+  const alwaysOnTopRef = useRef(alwaysOnTop);
+  alwaysOnTopRef.current = alwaysOnTop;
   const [processFilter, setProcessFilter] = useState("");
   const [version, setVersion] = useState("");
   const [showAbout, setShowAbout] = useState(false);
@@ -304,7 +309,7 @@ function AppInner() {
             height: COMPACT_SIZE.height,
             minWidth: COMPACT_MIN.width,
             minHeight: COMPACT_MIN.height,
-            alwaysOnTop: true,
+            alwaysOnTop: loadAlwaysOnTop(),
             sizeLogical: true,
           });
           if (!cancelled) {
@@ -322,9 +327,11 @@ function AppInner() {
             height: g.height,
             minWidth: NORMAL_MIN.width,
             minHeight: NORMAL_MIN.height,
-            alwaysOnTop: false,
+            alwaysOnTop: loadAlwaysOnTop(),
             sizeLogical: false,
           });
+        } else {
+          await getCurrentWindow().setAlwaysOnTop(loadAlwaysOnTop());
         }
       } catch (e) {
         console.error(e);
@@ -414,6 +421,7 @@ function AppInner() {
       const prev = await invoke<OuterGeomDto>("set_window_compact_mode", {
         compact: true,
         restore: null,
+        alwaysOnTop: alwaysOnTopRef.current,
       });
       const g = {
         x: prev.x,
@@ -458,6 +466,7 @@ function AppInner() {
         restore: g
           ? { x: g.x, y: g.y, width: g.width, height: g.height }
           : null,
+        alwaysOnTop: alwaysOnTopRef.current,
       });
       compactPos.current = { x: prev.x, y: prev.y };
       saveCompactPos(compactPos.current);
@@ -532,6 +541,12 @@ function AppInner() {
     saveMinimizeToTray(next);
   };
 
+  const onToggleAlwaysOnTop = (next: boolean) => {
+    setAlwaysOnTop(next);
+    saveAlwaysOnTop(next);
+    void getCurrentWindow().setAlwaysOnTop(next);
+  };
+
   const processTab: ProcessTabId = tab === "ram" ? "ram" : "cpu";
 
   return (
@@ -552,6 +567,8 @@ function AppInner() {
         onToggleMinimizeToTray={onToggleMinimizeToTray}
         startCompact={startCompact}
         onToggleStartCompact={onToggleStartCompact}
+        alwaysOnTop={alwaysOnTop}
+        onToggleAlwaysOnTop={onToggleAlwaysOnTop}
         updateStatus={updater.status}
         updateMessage={updater.message}
         onCheckUpdate={() => void updater.checkNow()}

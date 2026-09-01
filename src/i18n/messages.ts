@@ -40,6 +40,7 @@ export const fr = {
 
   "footer.autostart": "Ouvrir au démarrage (Admin)",
   "footer.startMicro": "Démarrer en mode micro",
+  "menu.alwaysOnTop": "Toujours au premier plan",
   "footer.tip": "Alt+Entrée = micro · Ctrl = figer · position mémorisée",
 
   "update.availableKicker": "Mise à jour disponible",
@@ -185,7 +186,7 @@ export const fr = {
   "help.altEnter": "Agrandir / réduire (mode micro)",
   "help.ctrl": "Figer la liste (molette = scroll)",
   "help.rightClick": "Menu → Terminer la tâche",
-  "help.micro": "HUD compact always-on-top (titlebar)",
+  "help.micro": "HUD compact (barre de titre)",
   "help.ramClick": "Basculer Go ↔ % (header / HUD)",
   "help.tabs": "Onglets CPU / RAM / Temp",
   "help.f1": "Cette aide",
@@ -285,6 +286,7 @@ export const en: Record<MessageKey, string> = {
 
   "footer.autostart": "Open at startup (Admin)",
   "footer.startMicro": "Start in micro mode",
+  "menu.alwaysOnTop": "Always on top",
   "footer.tip": "Alt+Enter = micro · Ctrl = freeze · position remembered",
 
   "update.availableKicker": "Update available",
@@ -430,7 +432,7 @@ export const en: Record<MessageKey, string> = {
   "help.altEnter": "Expand / shrink (micro mode)",
   "help.ctrl": "Freeze the list (wheel = scroll)",
   "help.rightClick": "Menu → End task",
-  "help.micro": "Compact always-on-top HUD (titlebar)",
+  "help.micro": "Compact HUD (titlebar)",
   "help.ramClick": "Toggle GB ↔ % (header / HUD)",
   "help.tabs": "CPU / RAM / Temp tabs",
   "help.f1": "This help",
