@@ -1,11 +1,11 @@
 {
-    "version":  "0.8.4",
-    "notes":  "## CPU-ZE v0.8.4\n\nLe menu contextuel n\u0027est plus coupé sous la barre de titre.\n\n### Fixes\n- Marge haute sous la titlebar + z-index au-dessus\n- Animation sans scale (évite un clip avec overflow)\n\n### Install\n`CPU-ZE_0.8.4_x64-setup.exe`",
-    "pub_date":  "2026-08-07T16:28:58Z",
+    "version":  "0.8.5",
+    "notes":  "## CPU-ZE v0.8.5\r\n\r\nToujours au premier plan n’est plus forcé : une case dans le menu permet de l’activer ou non (décochée par défaut).\r\n\r\n### Changes\r\n- Option **Toujours au premier plan** / **Always on top** dans le menu\r\n- Le mode micro ne force plus la fenêtre au-dessus des autres\r\n- Le choix est mémorisé entre les lancements\r\n\r\n### Install\r\n`CPU-ZE_0.8.5_x64-setup.exe`",
+    "pub_date":  "2026-09-01T18:52:06Z",
     "platforms":  {
                       "windows-x86_64":  {
-                                             "signature":  "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTbloydVJWUVZ6ZWZYeXdNaU1KelAxUkFhaFlrK1pGTjIrNE5oQkh4aEYxTXdsRFZ6RVl5ZVRTSXNSeCtnSEJOby9CRjdOVUVnRDMrKzlYaUZkeFFsN29LWmtnR2RUeHdJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzg2MTIwMTE0CWZpbGU6Q1BVLVpFXzAuOC40X3g2NC1zZXR1cC5leGUKT3pweWRLUUFWNXQ4dDQ5Z08razZwbUZSaDJTUU5ZaFozaGVwaDFnOW1uQXYzOVg3QXB3U3dFbGFidm9Dc3ZKTmtzYndDUktmRkZIRXVXUVBnbFlNQ1E9PQo=",
-                                             "url":  "https://github.com/Ijipop/CPU-ZE/releases/download/v0.8.4/CPU-ZE_0.8.4_x64-setup.exe"
+                                             "signature":  "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTbloydVJWUVZ6ZVVhblNmdWRERE1oNko1MnN0SUluR0lpWUdWdWdXNWEwQVpnZUx4QW5lbW1sYVI2alBhSHZkblcxUjc3a0xUSmJEcHZnb0pmb0VZY3NHUmthQk9QMGdRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzg4Mjg4NjcxCWZpbGU6Q1BVLVpFXzAuOC41X3g2NC1zZXR1cC5leGUKd0VwMzd6UXlsZTNGVFNNUWluSi9XenpubHNRVGFERThhc081TVByNzhOSFBEajdlNXYyb1NqS1d0ZklURnpzL3ZLS3daQVQ4c3ptM2c4TXFmOHdBQWc9PQo=",
+                                             "url":  "https://github.com/Ijipop/CPU-ZE/releases/download/v0.8.5/CPU-ZE_0.8.5_x64-setup.exe"
                                          }
                   }
 }
