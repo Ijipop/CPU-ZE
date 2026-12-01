@@ -1,11 +1,11 @@
 {
-    "version":  "0.8.6",
-    "notes":  "## CPU-ZE v0.8.6\r\n\r\nCorrections de stabilité sur le mode micro et « Toujours au premier plan ».\r\n\r\n### Fixes\r\n- **Toujours au premier plan** ne se réactive plus tout seul (découplé du mode micro, préférences réappliquées proprement)\r\n- **Mini → expand** reprend la place et la taille d’origine (snapshot immutable, persist plus robuste)\r\n- Unmaximize avant le passage en micro ; géométrie compacte ne pollue plus la restauration\r\n\r\n### Install\r\n`CPU-ZE_0.8.6_x64-setup.exe`",
-    "pub_date":  "2026-12-01T18:06:17Z",
+    "version":  "0.8.7",
+    "notes":  "## v0.8.7\r\n\r\n- Micro → normal agrandit sur place (plus de saut vers l’ancienne position)\r\n- Correction taille outer/inner pour éviter un décalage Windows au restore",
+    "pub_date":  "2026-12-01T19:01:39Z",
     "platforms":  {
                       "windows-x86_64":  {
-                                             "signature":  "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTbloydVJWUVZ6ZVlsSTlpS2pxZVNTaHZKUzkyT2dZcGt6UEtGbWxHQzJuS2ZEd2l5SUJVTllEYlZsMVlDM1NzQ2l1dnMrY3lzRkhuYTZycDdQbWZNMktlU3RWbUZ5V1FjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTQ4MjgzCWZpbGU6Q1BVLVpFXzAuOC42X3g2NC1zZXR1cC5leGUKald1SWpHY0R1Z2NiSi8zTks2STZONjlwelF5VlFLZnRuTDBaNTJ3Uk9GQzc2TWdDc1ZxZ2dMWU9seGlYZ2MyZUEzam9FNGVIT1RUVXh3RWU2UkdOQ1E9PQo=",
-                                             "url":  "https://github.com/Ijipop/CPU-ZE/releases/download/v0.8.6/CPU-ZE_0.8.6_x64-setup.exe"
+                                             "signature":  "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTbloydVJWUVZ6ZVFEaDM5RFNERjRFamRpcUluZ2VFaGd3ZlBleVZQTVNLdlBVVllHcVo1ZEZBUndrdnRQT3NFczJ0dWYrODZIRXlEamtoUVdRNnZmZFVNQ0VFMHZtQ0F3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTUxNDgxCWZpbGU6Q1BVLVpFXzAuOC43X3g2NC1zZXR1cC5leGUKTFRaNjRYM0IyNzBtRHFzb1VialBpNDJMeGl0Y2tWZDRmUEw4eTV0bE16ckRhV3gxd3RNOWJFd1VwY2UyZmljTXo5MXVYTmp0SDBTQW41d3ByZUEwQkE9PQo=",
+                                             "url":  "https://github.com/Ijipop/CPU-ZE/releases/download/v0.8.7/CPU-ZE_0.8.7_x64-setup.exe"
                                          }
                   }
 }
