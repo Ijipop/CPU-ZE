@@ -99,6 +99,30 @@ async function clampPosition(
   };
 }
 
+/** Same floor as prefs load/save — reject compact-sized "normal" rects. */
+function isValidNormalGeom(g: PhysicalGeom | null | undefined): g is PhysicalGeom {
+  if (!g) return false;
+  if (![g.x, g.y, g.width, g.height].every(Number.isFinite)) return false;
+  return g.width >= 200 && g.height >= 100;
+}
+
+/** Wait for chrome settle after morph so persist doesn't capture mid-transition. */
+function waitForResizeIdle(fallbackMs = 450): Promise<void> {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      window.clearTimeout(timer);
+      window.removeEventListener("cpuze-resize-idle", onIdle);
+      resolve();
+    };
+    const onIdle = () => finish();
+    const timer = window.setTimeout(finish, fallbackMs);
+    window.addEventListener("cpuze-resize-idle", onIdle);
+  });
+}
+
 function AppInner() {
   const { t } = useLocale();
   const [tab, setTab] = useState<TabId>("cpu");
@@ -118,6 +142,10 @@ function AppInner() {
   /** Defer full process refresh until after expand paints (avoids multi-second hitch). */
   const [allowDetail, setAllowDetail] = useState(true);
   const normalGeom = useRef<PhysicalGeom | null>(loadNormalGeom());
+  /** Immutable pre-compact restore target — never written by persistCurrent. */
+  const preCompactGeom = useRef<PhysicalGeom | null>(
+    isValidNormalGeom(normalGeom.current) ? { ...normalGeom.current } : null,
+  );
   const compactPos = useRef<PhysicalPos | null>(loadCompactPos());
   const compactRef = useRef(false);
   const morphingRef = useRef(false);
@@ -184,9 +212,13 @@ function AppInner() {
     }, MORPH_TIMEOUT_MS);
   }, [clearMorphStuck]);
 
-  useEffect(() => {
-    compactRef.current = compact;
-  }, [compact]);
+  const applyAlwaysOnTopPref = useCallback(async () => {
+    try {
+      await getCurrentWindow().setAlwaysOnTop(alwaysOnTopRef.current);
+    } catch (e) {
+      console.error(e);
+    }
+  }, []);
 
   // Pause CSS glow while the document is hidden (tray / other desktop).
   useEffect(() => {
@@ -250,6 +282,8 @@ function AppInner() {
           width: size.width,
           height: size.height,
         };
+        // Never let a compact-sized outer rect poison normal restore.
+        if (!isValidNormalGeom(g)) return;
         normalGeom.current = g;
         saveNormalGeom(g);
       }
@@ -258,7 +292,7 @@ function AppInner() {
     }
   }, []);
 
-  // After wake: reclaim off-screen geometry from DWM storms.
+  // After wake: reclaim off-screen geometry from DWM storms + re-assert AOT pref.
   useEffect(() => {
     if (!justResumed || !geomReady) return;
     let cancelled = false;
@@ -269,9 +303,11 @@ function AppInner() {
         const size = await win.outerSize();
         const clamped = await clampPosition(pos.x, pos.y, size.width, size.height);
         if (cancelled) return;
-        if (clamped.x === pos.x && clamped.y === pos.y) return;
-        skipPersist.current = true;
-        await win.setPosition(new PhysicalPosition(clamped.x, clamped.y));
+        if (clamped.x !== pos.x || clamped.y !== pos.y) {
+          skipPersist.current = true;
+          await win.setPosition(new PhysicalPosition(clamped.x, clamped.y));
+        }
+        if (!cancelled) await applyAlwaysOnTopPref();
       } catch (e) {
         console.error(e);
       } finally {
@@ -281,7 +317,7 @@ function AppInner() {
     return () => {
       cancelled = true;
     };
-  }, [justResumed, geomReady]);
+  }, [justResumed, geomReady, applyAlwaysOnTopPref]);
 
   // Restore geometry + optional micro start once.
   useEffect(() => {
@@ -291,6 +327,10 @@ function AppInner() {
       try {
         skipPersist.current = true;
         if (wantCompact) {
+          // Freeze restore target before shrinking (startCompact never runs enterCompact).
+          if (isValidNormalGeom(normalGeom.current)) {
+            preCompactGeom.current = { ...normalGeom.current };
+          }
           const raw = compactPos.current ?? {
             x: normalGeom.current?.x ?? 80,
             y: normalGeom.current?.y ?? 80,
@@ -301,7 +341,9 @@ function AppInner() {
             COMPACT_SIZE.width,
             COMPACT_SIZE.height,
           );
+          if (cancelled) return;
           // Logical size for first paint; DPI applied by the OS / Tauri.
+          // AOT uses live pref ref so a mid-flight toggle still wins after.
           await invoke("apply_window_layout", {
             x: pos.x,
             y: pos.y,
@@ -309,17 +351,21 @@ function AppInner() {
             height: COMPACT_SIZE.height,
             minWidth: COMPACT_MIN.width,
             minHeight: COMPACT_MIN.height,
-            alwaysOnTop: loadAlwaysOnTop(),
+            alwaysOnTop: alwaysOnTopRef.current,
             sizeLogical: true,
           });
-          if (!cancelled) {
-            compactRef.current = true;
-            setAllowDetail(false);
-            setCompact(true);
+          if (cancelled) {
+            await applyAlwaysOnTopPref();
+            return;
           }
-        } else if (normalGeom.current) {
+          compactRef.current = true;
+          setAllowDetail(false);
+          setCompact(true);
+          await applyAlwaysOnTopPref();
+        } else if (isValidNormalGeom(normalGeom.current)) {
           const g = normalGeom.current;
           const pos = await clampPosition(g.x, g.y, g.width, g.height);
+          if (cancelled) return;
           await invoke("apply_window_layout", {
             x: pos.x,
             y: pos.y,
@@ -327,11 +373,17 @@ function AppInner() {
             height: g.height,
             minWidth: NORMAL_MIN.width,
             minHeight: NORMAL_MIN.height,
-            alwaysOnTop: loadAlwaysOnTop(),
+            alwaysOnTop: alwaysOnTopRef.current,
             sizeLogical: false,
           });
+          if (cancelled) {
+            await applyAlwaysOnTopPref();
+            return;
+          }
+          await applyAlwaysOnTopPref();
         } else {
-          await getCurrentWindow().setAlwaysOnTop(loadAlwaysOnTop());
+          if (cancelled) return;
+          await applyAlwaysOnTopPref();
         }
       } catch (e) {
         console.error(e);
@@ -343,7 +395,7 @@ function AppInner() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [applyAlwaysOnTopPref]);
 
   // Track window drag/resize: pause polls + heavy layout until idle.
   useEffect(() => {
@@ -418,10 +470,16 @@ function AppInner() {
       skipPersist.current = true;
       await nextFrame();
 
+      const win = getCurrentWindow();
+      // Maximized outer rect is a bad restore target on Windows.
+      if (await win.isMaximized()) {
+        await win.unmaximize();
+        await nextFrame();
+      }
+
       const prev = await invoke<OuterGeomDto>("set_window_compact_mode", {
         compact: true,
         restore: null,
-        alwaysOnTop: alwaysOnTopRef.current,
       });
       const g = {
         x: prev.x,
@@ -429,22 +487,27 @@ function AppInner() {
         width: prev.width,
         height: prev.height,
       };
-      normalGeom.current = g;
-      saveNormalGeom(g);
+      if (isValidNormalGeom(g)) {
+        preCompactGeom.current = { ...g };
+        normalGeom.current = g;
+        saveNormalGeom(g);
+      }
       compactPos.current = { x: prev.x, y: prev.y };
       saveCompactPos(compactPos.current);
 
       compactRef.current = true;
       setCompact(true);
+      await applyAlwaysOnTopPref();
     } catch (e) {
       console.error(e);
     } finally {
       clearMorphStuck();
-      skipPersist.current = false;
       setMorphing(false);
       morphingRef.current = false;
+      await waitForResizeIdle();
+      skipPersist.current = false;
     }
-  }, [armMorphTimeout, clearMorphStuck]);
+  }, [armMorphTimeout, clearMorphStuck, applyAlwaysOnTopPref]);
 
   const exitCompact = useCallback(async () => {
     if (morphingRef.current || !compactRef.current) return;
@@ -460,38 +523,65 @@ function AppInner() {
       skipPersist.current = true;
       await nextFrame();
 
-      const g = normalGeom.current;
+      const snapshot =
+        (isValidNormalGeom(preCompactGeom.current)
+          ? preCompactGeom.current
+          : null) ??
+        (isValidNormalGeom(normalGeom.current) ? normalGeom.current : null);
+
+      let restore: PhysicalGeom | null = null;
+      if (snapshot) {
+        const pos = await clampPosition(
+          snapshot.x,
+          snapshot.y,
+          snapshot.width,
+          snapshot.height,
+        );
+        restore = {
+          x: pos.x,
+          y: pos.y,
+          width: snapshot.width,
+          height: snapshot.height,
+        };
+      }
+
       const prev = await invoke<OuterGeomDto>("set_window_compact_mode", {
         compact: false,
-        restore: g
-          ? { x: g.x, y: g.y, width: g.width, height: g.height }
+        restore: restore
+          ? {
+              x: restore.x,
+              y: restore.y,
+              width: restore.width,
+              height: restore.height,
+            }
           : null,
-        alwaysOnTop: alwaysOnTopRef.current,
       });
       compactPos.current = { x: prev.x, y: prev.y };
       saveCompactPos(compactPos.current);
 
-      if (g) {
-        normalGeom.current = g;
-        saveNormalGeom(g);
+      if (restore) {
+        preCompactGeom.current = { ...restore };
+        normalGeom.current = restore;
+        saveNormalGeom(restore);
       }
 
       compactRef.current = false;
       setCompact(false);
+      await applyAlwaysOnTopPref();
       // Let the normal view paint with the cached process list first.
       scheduleDetail(280);
     } catch (e) {
       console.error(e);
-      compactRef.current = false;
-      setCompact(false);
+      // Stay in compact on failed expand — don't poison normalGeom via persist.
       scheduleDetail(280);
     } finally {
       clearMorphStuck();
-      skipPersist.current = false;
       setMorphing(false);
       morphingRef.current = false;
+      await waitForResizeIdle();
+      skipPersist.current = false;
     }
-  }, [armMorphTimeout, clearMorphStuck, scheduleDetail]);
+  }, [armMorphTimeout, clearMorphStuck, scheduleDetail, applyAlwaysOnTopPref]);
 
   const toggleCompact = useCallback(() => {
     if (morphingRef.current) return;
@@ -542,9 +632,16 @@ function AppInner() {
   };
 
   const onToggleAlwaysOnTop = (next: boolean) => {
+    alwaysOnTopRef.current = next;
     setAlwaysOnTop(next);
     saveAlwaysOnTop(next);
-    void getCurrentWindow().setAlwaysOnTop(next);
+    void (async () => {
+      try {
+        await getCurrentWindow().setAlwaysOnTop(next);
+      } catch (e) {
+        console.error(e);
+      }
+    })();
   };
 
   const processTab: ProcessTabId = tab === "ram" ? "ram" : "cpu";

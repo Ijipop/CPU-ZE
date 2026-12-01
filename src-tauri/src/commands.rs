@@ -751,12 +751,12 @@ pub fn apply_window_layout(
 
 /// Micro ↔ normal in one IPC: capture current outer geom, then snap chrome.
 /// Returns the previous outer geometry so the UI can persist it.
+/// Does **not** touch always-on-top — that is owned by the UI preference path.
 #[tauri::command]
 pub fn set_window_compact_mode(
     app: AppHandle,
     compact: bool,
     restore: Option<RestoreGeom>,
-    always_on_top: bool,
 ) -> Result<OuterGeom, String> {
     let window = app
         .get_webview_window("main")
@@ -786,9 +786,6 @@ pub fn set_window_compact_mode(
         window
             .set_position(PhysicalPosition::new(pos.x, pos.y))
             .map_err(|e| e.to_string())?;
-        window
-            .set_always_on_top(always_on_top)
-            .map_err(|e| e.to_string())?;
     } else {
         let g = restore.unwrap_or(RestoreGeom {
             x: pos.x,
@@ -808,9 +805,6 @@ pub fn set_window_compact_mode(
             .map_err(|e| e.to_string())?;
         window
             .set_min_size(Some(LogicalSize::new(420.0, 320.0)))
-            .map_err(|e| e.to_string())?;
-        window
-            .set_always_on_top(always_on_top)
             .map_err(|e| e.to_string())?;
     }
 

@@ -98,6 +98,9 @@ export function loadNormalGeom(): PhysicalGeom | null {
 }
 
 export function saveNormalGeom(g: PhysicalGeom) {
+  // Same floor as load — refuse compact-sized pollution into normal restore.
+  if (![g.x, g.y, g.width, g.height].every(Number.isFinite)) return;
+  if (g.width < 200 || g.height < 100) return;
   writeJson(GEOM_NORMAL_KEY, g);
 }
 
