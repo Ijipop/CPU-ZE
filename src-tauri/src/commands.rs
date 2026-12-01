@@ -712,6 +712,24 @@ pub struct RestoreGeom {
     pub height: u32,
 }
 
+/// `set_size` applies **inner** size; UI prefs store **outer**. Convert so restore
+/// doesn't grow by the DWM/frame delta and nudge the window.
+fn set_outer_size_physical(
+    window: &tauri::WebviewWindow,
+    outer_w: u32,
+    outer_h: u32,
+) -> Result<(), String> {
+    let outer = window.outer_size().map_err(|e| e.to_string())?;
+    let inner = window.inner_size().map_err(|e| e.to_string())?;
+    let dx = outer.width.saturating_sub(inner.width);
+    let dy = outer.height.saturating_sub(inner.height);
+    let inner_w = outer_w.saturating_sub(dx).max(1);
+    let inner_h = outer_h.saturating_sub(dy).max(1);
+    window
+        .set_size(PhysicalSize::new(inner_w, inner_h))
+        .map_err(|e| e.to_string())
+}
+
 /// Atomically apply min-size + outer size/pos + always-on-top (one IPC round-trip).
 #[tauri::command]
 pub fn apply_window_layout(
@@ -732,14 +750,14 @@ pub fn apply_window_layout(
         .set_min_size(Some(LogicalSize::new(min_width, min_height)))
         .map_err(|e| e.to_string())?;
     if size_logical.unwrap_or(false) {
-        window
-            .set_size(LogicalSize::new(width as f64, height as f64))
-            .map_err(|e| e.to_string())?;
+        let scale = window.scale_factor().map_err(|e| e.to_string())?;
+        let outer_w = ((width as f64) * scale).round().max(1.0) as u32;
+        let outer_h = ((height as f64) * scale).round().max(1.0) as u32;
+        set_outer_size_physical(&window, outer_w, outer_h)?;
     } else {
-        window
-            .set_size(PhysicalSize::new(width.max(1), height.max(1)))
-            .map_err(|e| e.to_string())?;
+        set_outer_size_physical(&window, width.max(1), height.max(1))?;
     }
+    // Position after size so Windows can't leave a resize-induced nudge.
     window
         .set_position(PhysicalPosition::new(x, y))
         .map_err(|e| e.to_string())?;
@@ -779,9 +797,7 @@ pub fn set_window_compact_mode(
         window
             .set_min_size(Some(LogicalSize::new(280.0, 84.0)))
             .map_err(|e| e.to_string())?;
-        window
-            .set_size(PhysicalSize::new(w, h))
-            .map_err(|e| e.to_string())?;
+        set_outer_size_physical(&window, w, h)?;
         // Shrink in place — no monitor enumeration / reposition dance.
         window
             .set_position(PhysicalPosition::new(pos.x, pos.y))
@@ -797,9 +813,8 @@ pub fn set_window_compact_mode(
         window
             .set_min_size(Some(LogicalSize::new(280.0, 84.0)))
             .map_err(|e| e.to_string())?;
-        window
-            .set_size(PhysicalSize::new(g.width.max(1), g.height.max(1)))
-            .map_err(|e| e.to_string())?;
+        set_outer_size_physical(&window, g.width.max(1), g.height.max(1))?;
+        // Grow in place from the coords the UI passed (current mini origin).
         window
             .set_position(PhysicalPosition::new(g.x, g.y))
             .map_err(|e| e.to_string())?;

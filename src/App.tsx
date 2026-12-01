@@ -523,25 +523,28 @@ function AppInner() {
       skipPersist.current = true;
       await nextFrame();
 
-      const snapshot =
+      // Size from pre-compact snapshot; origin = current mini (grow in place).
+      const sizeSnap =
         (isValidNormalGeom(preCompactGeom.current)
           ? preCompactGeom.current
           : null) ??
         (isValidNormalGeom(normalGeom.current) ? normalGeom.current : null);
 
+      const win = getCurrentWindow();
+      const live = await win.outerPosition();
       let restore: PhysicalGeom | null = null;
-      if (snapshot) {
+      if (sizeSnap) {
         const pos = await clampPosition(
-          snapshot.x,
-          snapshot.y,
-          snapshot.width,
-          snapshot.height,
+          live.x,
+          live.y,
+          sizeSnap.width,
+          sizeSnap.height,
         );
         restore = {
           x: pos.x,
           y: pos.y,
-          width: snapshot.width,
-          height: snapshot.height,
+          width: sizeSnap.width,
+          height: sizeSnap.height,
         };
       }
 
